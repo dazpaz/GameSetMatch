@@ -142,6 +142,8 @@ namespace AdminConsole.WebApi.IntegrationTests
 		[InlineData("   ", "Test City", 1, 1, "Title cannot be blank")]
 		[InlineData("Integration Test Open", "", 1, 1, "Location cannot be blank")]
 		[InlineData("Integration Test Open", "   ", 1, 1, "Location cannot be blank")]
+		[InlineData("Integration Test $Open", "Test City", 1, 1, "Title contains invalid characters")]
+		[InlineData("Integration Test Open", "Test $City", 1, 1, "Location contains invalid characters")]
 		[InlineData("Integration Test Open", "Test City", 9999, 1, "Invalid tournament level.")]
 		[InlineData("Integration Test Open", "Test City", 1, 9999, "Invalid surface.")]
 		public async Task AddTournament_WithInvalidData_ReturnsBadRequest_WithValidationMessage(
@@ -185,27 +187,13 @@ namespace AdminConsole.WebApi.IntegrationTests
 			Assert.Contains("At least one event must be included.", body);
 		}
 
-		[Fact]
-		public async Task AddTournament_WithInvalidData_DoesNotAddTheTournament()
-		{
-			// Arrange
-			var client = _factory.CreateClient();
-			AddTournamentDto invalidTournament = CreateTournamentToAdd();
-			invalidTournament.Title = " ";
-
-			// Act
-			var response = await client.PostAsJsonAsync("/tournaments", invalidTournament, TestContext.Current.CancellationToken);
-
-			// Assert
-			TheResponseIndicatesTheRequestWasInvalid(response);
-			Assert.Null(response.Headers.Location);
-		}
-
 		[Theory]
 		[InlineData("", "Test City", 1, 1, "Title cannot be blank")]
 		[InlineData("   ", "Test City", 1, 1, "Title cannot be blank")]
 		[InlineData("Integration Test Open", "", 1, 1, "Location cannot be blank")]
 		[InlineData("Integration Test Open", "   ", 1, 1, "Location cannot be blank")]
+		[InlineData("Integration Test $Open", "Test City", 1, 1, "Title contains invalid characters")]
+		[InlineData("Integration Test Open", "Test $City", 1, 1, "Location contains invalid characters")]
 		[InlineData("Integration Test Open", "Test City", 9999, 1, "Invalid tournament level.")]
 		[InlineData("Integration Test Open", "Test City", 1, 9999, "Invalid surface.")]
 		public async Task UpdateTournament_WithInvalidData_ReturnsBadRequest_WithValidationMessage(
