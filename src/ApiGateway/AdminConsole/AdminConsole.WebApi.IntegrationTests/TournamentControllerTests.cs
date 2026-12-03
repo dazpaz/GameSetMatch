@@ -142,6 +142,8 @@ namespace AdminConsole.WebApi.IntegrationTests
 		[InlineData("   ", "Test City", 1, 1, "Title cannot be blank")]
 		[InlineData("Integration Test Open", "", 1, 1, "Location cannot be blank")]
 		[InlineData("Integration Test Open", "   ", 1, 1, "Location cannot be blank")]
+		[InlineData("Integration Test $Open", "Test City", 1, 1, "Title contains invalid characters")]
+		[InlineData("Integration Test Open", "Test $City", 1, 1, "Location contains invalid characters")]
 		[InlineData("Integration Test Open", "Test City", 9999, 1, "Invalid tournament level.")]
 		[InlineData("Integration Test Open", "Test City", 1, 9999, "Invalid surface.")]
 		public async Task AddTournament_WithInvalidData_ReturnsBadRequest_WithValidationMessage(
@@ -165,6 +167,40 @@ namespace AdminConsole.WebApi.IntegrationTests
 		}
 
 		[Fact]
+		public async Task AddTournament_WithTitleThatIsTooLong_ReturnsBadRequest_WithValidationMessage()
+		{
+			// Arrange
+			var client = _factory.CreateClient();
+			AddTournamentDto invalidTournament = CreateTournamentToAdd();
+			invalidTournament.Title = "Integration Test " + new string('A', 61);
+
+			// Act
+			var response = await client.PostAsJsonAsync("/tournaments", invalidTournament, TestContext.Current.CancellationToken);
+
+			// Assert
+			TheResponseIndicatesTheRequestWasInvalid(response);
+			var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+			Assert.Contains("Title cannot be longer than 60 characters", body);
+		}
+
+		[Fact]
+		public async Task AddTournament_WithLocationThatIsTooLong_ReturnsBadRequest_WithValidationMessage()
+		{
+			// Arrange
+			var client = _factory.CreateClient();
+			AddTournamentDto invalidTournament = CreateTournamentToAdd();
+			invalidTournament.Location = new string('A', 61);
+
+			// Act
+			var response = await client.PostAsJsonAsync("/tournaments", invalidTournament, TestContext.Current.CancellationToken);
+
+			// Assert
+			TheResponseIndicatesTheRequestWasInvalid(response);
+			var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+			Assert.Contains("Location cannot be longer than 60 characters", body);
+		}
+
+		[Fact]
 		public async Task AddTournament_WithNoEventsIncluded_ReturnsBadRequest_WithValidationMessage()
 		{
 			// Arrange
@@ -185,27 +221,13 @@ namespace AdminConsole.WebApi.IntegrationTests
 			Assert.Contains("At least one event must be included.", body);
 		}
 
-		[Fact]
-		public async Task AddTournament_WithInvalidData_DoesNotAddTheTournament()
-		{
-			// Arrange
-			var client = _factory.CreateClient();
-			AddTournamentDto invalidTournament = CreateTournamentToAdd();
-			invalidTournament.Title = " ";
-
-			// Act
-			var response = await client.PostAsJsonAsync("/tournaments", invalidTournament, TestContext.Current.CancellationToken);
-
-			// Assert
-			TheResponseIndicatesTheRequestWasInvalid(response);
-			Assert.Null(response.Headers.Location);
-		}
-
 		[Theory]
 		[InlineData("", "Test City", 1, 1, "Title cannot be blank")]
 		[InlineData("   ", "Test City", 1, 1, "Title cannot be blank")]
 		[InlineData("Integration Test Open", "", 1, 1, "Location cannot be blank")]
 		[InlineData("Integration Test Open", "   ", 1, 1, "Location cannot be blank")]
+		[InlineData("Integration Test $Open", "Test City", 1, 1, "Title contains invalid characters")]
+		[InlineData("Integration Test Open", "Test $City", 1, 1, "Location contains invalid characters")]
 		[InlineData("Integration Test Open", "Test City", 9999, 1, "Invalid tournament level.")]
 		[InlineData("Integration Test Open", "Test City", 1, 9999, "Invalid surface.")]
 		public async Task UpdateTournament_WithInvalidData_ReturnsBadRequest_WithValidationMessage(
@@ -267,6 +289,38 @@ namespace AdminConsole.WebApi.IntegrationTests
 			TheResponseIndicatesTheRequestWasInvalid(response);
 			var unchanged = await GetTournamentFromLocation(client, tournamentLocation);
 			ValidateTournamentHasTheValuesOfTheAddedTournament(unchanged, CreateTournamentToAdd());
+		}
+
+		[Fact]
+		public async Task UpdateTournament_ForTournamentThatDoesNotExist_ReturnsNotFound()
+		{
+			// Arrange
+			var client = _factory.CreateClient();
+			UpdateTournamentDto update = CreateTournamentUpdate();
+			var tournamentId = "00000000-0000-0000-0000-111111111111";
+
+			// Act
+			var response = await client.PutAsJsonAsync($"/tournaments/{tournamentId}", update, TestContext.Current.CancellationToken);
+
+			// Assert
+			await TheResponseIndicatesTheTournamentWasNotFound(response);
+		}
+
+		[Theory]
+		[InlineData("00000000-0000-0000-0000-000000000000")]
+		[InlineData("00000000-0000-0000-0000-00000011")]
+		[InlineData("not-a-guid")]
+		public async Task UpdateTournament_WithInvalidId_ReturnsBadRequest(string tournamentId)
+		{
+			// Arrange
+			var client = _factory.CreateClient();
+			UpdateTournamentDto update = CreateTournamentUpdate();
+
+			// Act
+			var response = await client.PutAsJsonAsync($"/tournaments/{tournamentId}", update, TestContext.Current.CancellationToken);
+
+			// Assert
+			TheResponseIndicatesTheRequestWasInvalid(response);
 		}
 
 		[Fact]
@@ -345,14 +399,31 @@ namespace AdminConsole.WebApi.IntegrationTests
 		{
 			// Arrange
 			var client = _factory.CreateClient();
-			var nonExistentId = new Guid("00000000-0000-0000-0000-111111111111");
+			var tournamentId = "00000000-0000-0000-0000-111111111111";
 
 			// Act
-			var response = await client.PatchAsJsonAsync($"/tournaments/{nonExistentId}/active",
+			var response = await client.PatchAsJsonAsync($"/tournaments/{tournamentId}/active",
 				new SetTournamentActiveDto { IsActive = false }, TestContext.Current.CancellationToken);
 
 			// Assert
 			await TheResponseIndicatesTheTournamentWasNotFound(response);
+		}
+
+		[Theory]
+		[InlineData("00000000-0000-0000-0000-000000000000")]
+		[InlineData("00000000-0000-0000-0000-00000011")]
+		[InlineData("not-a-guid")]
+		public async Task SetTournamentActive_WithInvalidId_ReturnsBadRequest(string tournamentId)
+		{
+			// Arrange
+			var client = _factory.CreateClient();
+
+			// Act
+			var response = await client.PatchAsJsonAsync($"/tournaments/{tournamentId}/active",
+				new SetTournamentActiveDto { IsActive = false }, TestContext.Current.CancellationToken);
+
+			// Assert
+			TheResponseIndicatesTheRequestWasInvalid(response);
 		}
 
 		private static AddTournamentDto CreateTournamentToAdd()
