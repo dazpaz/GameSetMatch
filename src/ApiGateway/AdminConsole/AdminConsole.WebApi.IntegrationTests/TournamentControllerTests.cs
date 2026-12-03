@@ -167,6 +167,40 @@ namespace AdminConsole.WebApi.IntegrationTests
 		}
 
 		[Fact]
+		public async Task AddTournament_WithTitleThatIsTooLong_ReturnsBadRequest_WithValidationMessage()
+		{
+			// Arrange
+			var client = _factory.CreateClient();
+			AddTournamentDto invalidTournament = CreateTournamentToAdd();
+			invalidTournament.Title = "Integration Test " + new string('A', 61);
+
+			// Act
+			var response = await client.PostAsJsonAsync("/tournaments", invalidTournament, TestContext.Current.CancellationToken);
+
+			// Assert
+			TheResponseIndicatesTheRequestWasInvalid(response);
+			var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+			Assert.Contains("Title cannot be longer than 60 characters", body);
+		}
+
+		[Fact]
+		public async Task AddTournament_WithLocationThatIsTooLong_ReturnsBadRequest_WithValidationMessage()
+		{
+			// Arrange
+			var client = _factory.CreateClient();
+			AddTournamentDto invalidTournament = CreateTournamentToAdd();
+			invalidTournament.Location = new string('A', 61);
+
+			// Act
+			var response = await client.PostAsJsonAsync("/tournaments", invalidTournament, TestContext.Current.CancellationToken);
+
+			// Assert
+			TheResponseIndicatesTheRequestWasInvalid(response);
+			var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+			Assert.Contains("Location cannot be longer than 60 characters", body);
+		}
+
+		[Fact]
 		public async Task AddTournament_WithNoEventsIncluded_ReturnsBadRequest_WithValidationMessage()
 		{
 			// Arrange
@@ -258,6 +292,38 @@ namespace AdminConsole.WebApi.IntegrationTests
 		}
 
 		[Fact]
+		public async Task UpdateTournament_ForTournamentThatDoesNotExist_ReturnsNotFound()
+		{
+			// Arrange
+			var client = _factory.CreateClient();
+			UpdateTournamentDto update = CreateTournamentUpdate();
+			var tournamentId = "00000000-0000-0000-0000-111111111111";
+
+			// Act
+			var response = await client.PutAsJsonAsync($"/tournaments/{tournamentId}", update, TestContext.Current.CancellationToken);
+
+			// Assert
+			await TheResponseIndicatesTheTournamentWasNotFound(response);
+		}
+
+		[Theory]
+		[InlineData("00000000-0000-0000-0000-000000000000")]
+		[InlineData("00000000-0000-0000-0000-00000011")]
+		[InlineData("not-a-guid")]
+		public async Task UpdateTournament_WithInvalidId_ReturnsBadRequest(string tournamentId)
+		{
+			// Arrange
+			var client = _factory.CreateClient();
+			UpdateTournamentDto update = CreateTournamentUpdate();
+
+			// Act
+			var response = await client.PutAsJsonAsync($"/tournaments/{tournamentId}", update, TestContext.Current.CancellationToken);
+
+			// Assert
+			TheResponseIndicatesTheRequestWasInvalid(response);
+		}
+
+		[Fact]
 		public async Task UpdateTournament_AfterAdding_UpdatesAllFields()
 		{
 			// Arrange
@@ -333,14 +399,31 @@ namespace AdminConsole.WebApi.IntegrationTests
 		{
 			// Arrange
 			var client = _factory.CreateClient();
-			var nonExistentId = new Guid("00000000-0000-0000-0000-111111111111");
+			var tournamentId = "00000000-0000-0000-0000-111111111111";
 
 			// Act
-			var response = await client.PatchAsJsonAsync($"/tournaments/{nonExistentId}/active",
+			var response = await client.PatchAsJsonAsync($"/tournaments/{tournamentId}/active",
 				new SetTournamentActiveDto { IsActive = false }, TestContext.Current.CancellationToken);
 
 			// Assert
 			await TheResponseIndicatesTheTournamentWasNotFound(response);
+		}
+
+		[Theory]
+		[InlineData("00000000-0000-0000-0000-000000000000")]
+		[InlineData("00000000-0000-0000-0000-00000011")]
+		[InlineData("not-a-guid")]
+		public async Task SetTournamentActive_WithInvalidId_ReturnsBadRequest(string tournamentId)
+		{
+			// Arrange
+			var client = _factory.CreateClient();
+
+			// Act
+			var response = await client.PatchAsJsonAsync($"/tournaments/{tournamentId}/active",
+				new SetTournamentActiveDto { IsActive = false }, TestContext.Current.CancellationToken);
+
+			// Assert
+			TheResponseIndicatesTheRequestWasInvalid(response);
 		}
 
 		private static AddTournamentDto CreateTournamentToAdd()
