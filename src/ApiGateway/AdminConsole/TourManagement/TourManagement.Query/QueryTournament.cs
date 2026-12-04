@@ -23,7 +23,7 @@ namespace TourManagement.Query
 			}
 			catch (DbException)
 			{
-				return Result<TournamentDto[]>.Failure(ErrorCode.DatabaseConnectionFailed);
+				return Result<TournamentDto[]>.Failure(ErrorCode.DatabaseQueryFailed);
 			}
 		}
 
@@ -39,7 +39,7 @@ namespace TourManagement.Query
 			}
 			catch (DbException)
 			{
-				return Result<TournamentDto?>.Failure(ErrorCode.DatabaseConnectionFailed);
+				return Result<TournamentDto?>.Failure(ErrorCode.DatabaseQueryFailed);
 			}
 		}
 	}

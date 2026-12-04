@@ -22,6 +22,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\AdminConsole.WebApi\AdminConsole.WebApi.csproj" />
+    <ProjectReference Include="..\TourManagement\TourManagement.Query\TourManagement.Query.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
 

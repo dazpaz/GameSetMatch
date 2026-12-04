@@ -7,6 +7,6 @@
 		ValidationFailed,
 		NotFound,
 		FailedToSaveChanges,
-		DatabaseConnectionFailed
+		DatabaseQueryFailed
 	}
 }
