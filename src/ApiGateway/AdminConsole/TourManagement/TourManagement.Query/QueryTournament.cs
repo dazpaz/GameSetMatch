@@ -1,12 +1,12 @@
 ﻿using Dapper;
-using Microsoft.Data.SqlClient;
+using System.Data.Common;
 using TourManagement.Common;
 using TourManagement.Application.Queries;
 using TourManagement.Contract;
 
 namespace TourManagement.Query
 {
-	public class QueryTournament(string connectionString) : IQueryTournament
+	public class QueryTournament(IDbConnectionFactory connectionFactory) : IQueryTournament
 	{
 		private const string SelectColumns =
 			"SELECT Id AS TournamentId, Title, Location, Level, Surface, MensSingles, WomensSingles, " +
@@ -14,19 +14,33 @@ namespace TourManagement.Query
 
 		public Result<TournamentDto[]> GetAllTournaments()
 		{
-			using var connection = new SqlConnection(connectionString);
-			var tournaments = connection.Query<TournamentDto>(SelectColumns).ToArray();
+			try
+			{
+				using var connection = connectionFactory.Create();
+				var tournaments = connection.Query<TournamentDto>(SelectColumns).ToArray();
 
-			return Result<TournamentDto[]>.Success(tournaments);
+				return Result<TournamentDto[]>.Success(tournaments);
+			}
+			catch (DbException)
+			{
+				return Result<TournamentDto[]>.Failure(ErrorCode.DatabaseQueryFailed);
+			}
 		}
 
 		public Result<TournamentDto?> GetTournamentById(Guid tournamentId)
 		{
-			using var connection = new SqlConnection(connectionString);
-			var tournament = connection.QuerySingleOrDefault<TournamentDto>(
-				SelectColumns + " WHERE Id = @tournamentId", new { tournamentId });
+			try
+			{
+				using var connection = connectionFactory.Create();
+				var tournament = connection.QuerySingleOrDefault<TournamentDto>(
+					SelectColumns + " WHERE Id = @tournamentId", new { tournamentId });
 
-			return Result<TournamentDto?>.Success(tournament);
+				return Result<TournamentDto?>.Success(tournament);
+			}
+			catch (DbException)
+			{
+				return Result<TournamentDto?>.Failure(ErrorCode.DatabaseQueryFailed);
+			}
 		}
 	}
 }
