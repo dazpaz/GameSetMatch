@@ -6,6 +6,8 @@ using NSubstitute;
 using TourManagement.Application.Handlers;
 using TourManagement.Application.Repository;
 using TourManagement.Common;
+using TourManagement.Contract;
+using TourManagement.Domain.TournamentAggregate;
 using TourManagement.Query;
 
 namespace AdminConsole.WebApi.UnitTests
@@ -14,11 +16,29 @@ namespace AdminConsole.WebApi.UnitTests
 	{
 		private sealed class TestDbException(string message) : DbException(message);
 
-		private static TournamentsController CreateController(IDbConnectionFactory connectionFactory)
+		[Fact]
+		public void AddTournament_WhenSaveChangesFails_Returns500WithFailedToSaveChanges()
 		{
-			var queryTournament = new QueryTournament(connectionFactory);
-			var commandHandler = new TournamentCommandHandler(Substitute.For<IUnitOfWork>());
-			return new TournamentsController(commandHandler, queryTournament);
+			var unitOfWork = CreateFailingUnitOfWork();
+			var controller = CreateController(unitOfWork);
+
+			var actionResult = controller.AddTournament(CreateValidAddTournamentDto());
+
+			var objectResult = Assert.IsType<ObjectResult>(actionResult);
+			Assert.Equal(StatusCodes.Status500InternalServerError, objectResult.StatusCode);
+			Assert.Equal(ErrorCode.FailedToSaveChanges, objectResult.Value);
+		}
+
+		[Fact]
+		public void AddTournament_WhenSaveChangesFails_AddsTournamentAndAttemptsSaveOnce()
+		{
+			var unitOfWork = CreateFailingUnitOfWork();
+			var controller = CreateController(unitOfWork);
+
+			controller.AddTournament(CreateValidAddTournamentDto());
+
+			unitOfWork.TournamentRepository.Received(1).Add(Arg.Any<Tournament>());
+			unitOfWork.Received(1).SaveChanges();
 		}
 
 		[Fact]
@@ -72,5 +92,39 @@ namespace AdminConsole.WebApi.UnitTests
 
 			connectionFactory.Received(1).Create();
 		}
+
+		private static TournamentsController CreateController(IDbConnectionFactory connectionFactory)
+		{
+			var queryTournament = new QueryTournament(connectionFactory);
+			var commandHandler = new TournamentCommandHandler(Substitute.For<IUnitOfWork>());
+			return new TournamentsController(commandHandler, queryTournament);
+		}
+
+		private static TournamentsController CreateController(IUnitOfWork unitOfWork)
+		{
+			var queryTournament = new QueryTournament(Substitute.For<IDbConnectionFactory>());
+			var commandHandler = new TournamentCommandHandler(unitOfWork);
+			return new TournamentsController(commandHandler, queryTournament);
+		}
+
+		private static IUnitOfWork CreateFailingUnitOfWork()
+		{
+			var unitOfWork = Substitute.For<IUnitOfWork>();
+			unitOfWork.SaveChanges().Returns(Result<int>.Failure(ErrorCode.FailedToSaveChanges));
+			return unitOfWork;
+		}
+
+		private static AddTournamentDto CreateValidAddTournamentDto() => new()
+		{
+			Title = "Test Open",
+			Location = "London",
+			Level = TournamentLevel.Gsm250,
+			Surface = Surface.Grass,
+			MensSingles = true,
+			WomensSingles = true,
+			MensDoubles = true,
+			WomensDoubles = true,
+			MixedDoubles = true
+		};
 	}
 }
