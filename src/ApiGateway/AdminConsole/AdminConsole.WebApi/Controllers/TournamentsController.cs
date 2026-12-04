@@ -44,10 +44,7 @@ namespace AdminConsole.WebApi.Controllers
 
 			var result = _tournamentCommandHandler.HandleAddTournamentCommand(command.Value);
 
-			if (result.IsFailure)
-				return result.Error == ErrorCode.NotFound
-					? NotFound()
-					: StatusCode(StatusCodes.Status500InternalServerError, result.Error);
+			if (result.IsFailure) return StatusCode(StatusCodes.Status500InternalServerError, result.Error);
 
 			return CreatedAtAction(nameof(GetTournament), new { id = result.Value }, null);
 		}
