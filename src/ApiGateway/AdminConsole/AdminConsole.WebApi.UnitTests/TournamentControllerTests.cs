@@ -17,6 +17,34 @@ namespace AdminConsole.WebApi.UnitTests
 		private sealed class TestDbException(string message) : DbException(message);
 
 		[Fact]
+		public void UpdateTournament_WhenSaveChangesFails_Returns500WithFailedToSaveChanges()
+		{
+			var id = Guid.NewGuid();
+			var unitOfWork = CreateFailingUnitOfWork();
+			unitOfWork.TournamentRepository.GetById(id).Returns(CreateExistingTournament(id));
+			var controller = CreateController(unitOfWork);
+
+			var actionResult = controller.UpdateTournament(id, CreateValidUpdateTournamentDto());
+
+			var objectResult = Assert.IsType<ObjectResult>(actionResult);
+			Assert.Equal(StatusCodes.Status500InternalServerError, objectResult.StatusCode);
+			Assert.Equal(ErrorCode.FailedToSaveChanges, objectResult.Value);
+		}
+
+		[Fact]
+		public void UpdateTournament_WhenSaveChangesFails_AttemptsSaveOnce()
+		{
+			var id = Guid.NewGuid();
+			var unitOfWork = CreateFailingUnitOfWork();
+			unitOfWork.TournamentRepository.GetById(id).Returns(CreateExistingTournament(id));
+			var controller = CreateController(unitOfWork);
+
+			controller.UpdateTournament(id, CreateValidUpdateTournamentDto());
+
+			unitOfWork.Received(1).SaveChanges();
+		}
+
+		[Fact]
 		public void AddTournament_WhenSaveChangesFails_Returns500WithFailedToSaveChanges()
 		{
 			var unitOfWork = CreateFailingUnitOfWork();
@@ -113,6 +141,23 @@ namespace AdminConsole.WebApi.UnitTests
 			unitOfWork.SaveChanges().Returns(Result<int>.Failure(ErrorCode.FailedToSaveChanges));
 			return unitOfWork;
 		}
+
+		private static Tournament CreateExistingTournament(Guid id) =>
+			Tournament.Create(id, "Existing Open", "Paris", TournamentLevel.Gsm500, Surface.Clay,
+				true, true, true, true, true);
+
+		private static UpdateTournamentDto CreateValidUpdateTournamentDto() => new()
+		{
+			Title = "Updated Open",
+			Location = "Rome",
+			Level = TournamentLevel.Gsm1000,
+			Surface = Surface.Hard,
+			MensSingles = true,
+			WomensSingles = true,
+			MensDoubles = true,
+			WomensDoubles = true,
+			MixedDoubles = true
+		};
 
 		private static AddTournamentDto CreateValidAddTournamentDto() => new()
 		{
