@@ -17,59 +17,6 @@ namespace AdminConsole.WebApi.UnitTests
 		private sealed class TestDbException(string message) : DbException(message);
 
 		[Fact]
-		public void UpdateTournament_WhenSaveChangesFails_Returns500WithFailedToSaveChanges()
-		{
-			var id = Guid.NewGuid();
-			var unitOfWork = CreateFailingUnitOfWork();
-			unitOfWork.TournamentRepository.GetById(id).Returns(CreateExistingTournament(id));
-			var controller = CreateController(unitOfWork);
-
-			var actionResult = controller.UpdateTournament(id, CreateValidUpdateTournamentDto());
-
-			var objectResult = Assert.IsType<ObjectResult>(actionResult);
-			Assert.Equal(StatusCodes.Status500InternalServerError, objectResult.StatusCode);
-			Assert.Equal(ErrorCode.FailedToSaveChanges, objectResult.Value);
-		}
-
-		[Fact]
-		public void UpdateTournament_WhenSaveChangesFails_AttemptsSaveOnce()
-		{
-			var id = Guid.NewGuid();
-			var unitOfWork = CreateFailingUnitOfWork();
-			unitOfWork.TournamentRepository.GetById(id).Returns(CreateExistingTournament(id));
-			var controller = CreateController(unitOfWork);
-
-			controller.UpdateTournament(id, CreateValidUpdateTournamentDto());
-
-			unitOfWork.Received(1).SaveChanges();
-		}
-
-		[Fact]
-		public void AddTournament_WhenSaveChangesFails_Returns500WithFailedToSaveChanges()
-		{
-			var unitOfWork = CreateFailingUnitOfWork();
-			var controller = CreateController(unitOfWork);
-
-			var actionResult = controller.AddTournament(CreateValidAddTournamentDto());
-
-			var objectResult = Assert.IsType<ObjectResult>(actionResult);
-			Assert.Equal(StatusCodes.Status500InternalServerError, objectResult.StatusCode);
-			Assert.Equal(ErrorCode.FailedToSaveChanges, objectResult.Value);
-		}
-
-		[Fact]
-		public void AddTournament_WhenSaveChangesFails_AddsTournamentAndAttemptsSaveOnce()
-		{
-			var unitOfWork = CreateFailingUnitOfWork();
-			var controller = CreateController(unitOfWork);
-
-			controller.AddTournament(CreateValidAddTournamentDto());
-
-			unitOfWork.TournamentRepository.Received(1).Add(Arg.Any<Tournament>());
-			unitOfWork.Received(1).SaveChanges();
-		}
-
-		[Fact]
 		public void GetTournaments_WhenConnectionFactoryThrowsDbException_Returns500WithDatabaseQueryFailed()
 		{
 			var connectionFactory = Substitute.For<IDbConnectionFactory>();
@@ -119,6 +66,89 @@ namespace AdminConsole.WebApi.UnitTests
 			controller.GetTournament(Guid.NewGuid());
 
 			connectionFactory.Received(1).Create();
+		}
+
+		[Fact]
+		public void AddTournament_WhenSaveChangesFails_Returns500WithFailedToSaveChanges()
+		{
+			var unitOfWork = CreateFailingUnitOfWork();
+			var controller = CreateController(unitOfWork);
+
+			var actionResult = controller.AddTournament(CreateValidAddTournamentDto());
+
+			var objectResult = Assert.IsType<ObjectResult>(actionResult);
+			Assert.Equal(StatusCodes.Status500InternalServerError, objectResult.StatusCode);
+			Assert.Equal(ErrorCode.FailedToSaveChanges, objectResult.Value);
+		}
+
+		[Fact]
+		public void AddTournament_WhenSaveChangesFails_AddsTournamentAndAttemptsSaveOnce()
+		{
+			var unitOfWork = CreateFailingUnitOfWork();
+			var controller = CreateController(unitOfWork);
+
+			controller.AddTournament(CreateValidAddTournamentDto());
+
+			unitOfWork.TournamentRepository.Received(1).Add(Arg.Any<Tournament>());
+			unitOfWork.Received(1).SaveChanges();
+		}
+
+		[Fact]
+		public void UpdateTournament_WhenSaveChangesFails_Returns500WithFailedToSaveChanges()
+		{
+			var id = Guid.NewGuid();
+			var unitOfWork = CreateFailingUnitOfWork();
+			unitOfWork.TournamentRepository.GetById(id).Returns(CreateExistingTournament(id));
+			var controller = CreateController(unitOfWork);
+
+			var actionResult = controller.UpdateTournament(id, CreateValidUpdateTournamentDto());
+
+			var objectResult = Assert.IsType<ObjectResult>(actionResult);
+			Assert.Equal(StatusCodes.Status500InternalServerError, objectResult.StatusCode);
+			Assert.Equal(ErrorCode.FailedToSaveChanges, objectResult.Value);
+		}
+
+		[Fact]
+		public void UpdateTournament_WhenSaveChangesFails_AttemptsSaveOnce()
+		{
+			var id = Guid.NewGuid();
+			var unitOfWork = CreateFailingUnitOfWork();
+			unitOfWork.TournamentRepository.GetById(id).Returns(CreateExistingTournament(id));
+			var controller = CreateController(unitOfWork);
+
+			controller.UpdateTournament(id, CreateValidUpdateTournamentDto());
+
+			unitOfWork.Received(1).SaveChanges();
+		}
+
+		[Theory]
+		[InlineData(true)]
+		[InlineData(false)]
+		public void SetTournamentActive_WhenSaveChangesFails_Returns500WithFailedToSaveChanges(bool isActive)
+		{
+			var id = Guid.NewGuid();
+			var unitOfWork = CreateFailingUnitOfWork();
+			unitOfWork.TournamentRepository.GetById(id).Returns(CreateExistingTournament(id));
+			var controller = CreateController(unitOfWork);
+
+			var actionResult = controller.SetTournamentActive(id, new SetTournamentActiveDto { IsActive = isActive });
+
+			var objectResult = Assert.IsType<ObjectResult>(actionResult);
+			Assert.Equal(StatusCodes.Status500InternalServerError, objectResult.StatusCode);
+			Assert.Equal(ErrorCode.FailedToSaveChanges, objectResult.Value);
+		}
+
+		[Fact]
+		public void SetTournamentActive_WhenSaveChangesFails_AttemptsSaveOnce()
+		{
+			var id = Guid.NewGuid();
+			var unitOfWork = CreateFailingUnitOfWork();
+			unitOfWork.TournamentRepository.GetById(id).Returns(CreateExistingTournament(id));
+			var controller = CreateController(unitOfWork);
+
+			controller.SetTournamentActive(id, new SetTournamentActiveDto { IsActive = true });
+
+			unitOfWork.Received(1).SaveChanges();
 		}
 
 		private static TournamentsController CreateController(IDbConnectionFactory connectionFactory)
