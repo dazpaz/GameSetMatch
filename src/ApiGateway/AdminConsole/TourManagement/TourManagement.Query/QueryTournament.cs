@@ -14,7 +14,10 @@ namespace TourManagement.Query
 
 		public Result<TournamentDto[]> GetAllTournaments()
 		{
-			using var connection = new SqlConnection(connectionString);
+			var result = GetSqlConnection();
+			if (result.IsFailure) return Result<TournamentDto[]>.Failure(result.Error);
+
+			using var connection = result.Value;
 			var tournaments = connection.Query<TournamentDto>(SelectColumns).ToArray();
 
 			return Result<TournamentDto[]>.Success(tournaments);
@@ -22,11 +25,27 @@ namespace TourManagement.Query
 
 		public Result<TournamentDto?> GetTournamentById(Guid tournamentId)
 		{
-			using var connection = new SqlConnection(connectionString);
+			var result = GetSqlConnection();
+			if (result.IsFailure) return Result<TournamentDto?>.Failure(result.Error);
+
+			using var connection = result.Value;
 			var tournament = connection.QuerySingleOrDefault<TournamentDto>(
 				SelectColumns + " WHERE Id = @tournamentId", new { tournamentId });
 
 			return Result<TournamentDto?>.Success(tournament);
+		}
+
+		private Result<SqlConnection> GetSqlConnection()
+		{
+			try
+			{
+				var connection = new SqlConnection(connectionString);
+				return Result<SqlConnection>.Success(connection);
+			}
+			catch (Exception)
+			{
+				return Result<SqlConnection>.Failure(ErrorCode.DatabaseConnectionFailed);
+			}
 		}
 	}
 }

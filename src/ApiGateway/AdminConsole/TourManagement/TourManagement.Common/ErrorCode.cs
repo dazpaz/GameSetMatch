@@ -6,6 +6,7 @@
 		Unknown,
 		ValidationFailed,
 		NotFound,
-		FailedToSaveChanges
+		FailedToSaveChanges,
+		DatabaseConnectionFailed
 	}
 }
