@@ -2,222 +2,29 @@
   <div class="alert alert-danger" role="alert">{{ message }}</div>
 }
 <div class="px-3 px-md-5">
-  <div class="d-flex justify-content-end align-items-center gap-3 mb-3">
-    <a class="btn btn-primary" routerLink="/tour/create-tournament">Create</a>
-    <div class="d-flex gap-2">
-      <input
-        class="form-control"
-        type="search"
-        id="searchTerm"
-        aria-label="Search tournaments"
-        placeholder="Search tournaments"
-        [value]="searchTerm()"
-        (input)="searchTerm.set($any($event.target).value)"
-        (keydown.enter)="search()"
-        (search)="search()"
-      />
-    </div>
-    <button
-      class="btn btn-outline-secondary"
-      type="button"
-      id="filterToggle"
-      [class.active]="filterEnabled()"
-      [attr.aria-pressed]="filterEnabled()"
-      (click)="toggleFilter()"
-    >
-      Filter
-    </button>
-    <div class="form-check form-switch mb-0">
-      <input
-        class="form-check-input"
-        type="checkbox"
-        role="switch"
-        id="showInactive"
-        [checked]="showInactive()"
-        (change)="showInactive.set($any($event.target).checked)"
-      />
-      <label class="form-check-label" for="showInactive">Show inactive tournaments</label>
-    </div>
-  </div>
-  @if (filterEnabled()) {
-    <div class="d-flex justify-content-end align-items-center gap-3 mb-3" id="filterControls">
-      <div class="d-flex align-items-center gap-2">
-        <label class="form-label mb-0" for="levelFilter">Level</label>
-        <select
-          class="form-select"
-          id="levelFilter"
-          [value]="levelFilter()"
-          (change)="levelFilter.set($any($event.target).value)"
-        >
-          <option value="">All</option>
-          @for (level of levelOptions; track level) {
-            <option [value]="level" [selected]="levelFilter() === '' + level">
-              {{ tournamentLevelLabels[level] }}
-            </option>
-          }
-        </select>
-      </div>
-      <div class="d-flex align-items-center gap-2">
-        <label class="form-label mb-0" for="surfaceFilter">Surface</label>
-        <select
-          class="form-select"
-          id="surfaceFilter"
-          [value]="surfaceFilter()"
-          (change)="surfaceFilter.set($any($event.target).value)"
-        >
-          <option value="">All</option>
-          @for (surface of surfaceOptions; track surface) {
-            <option [value]="surface" [selected]="surfaceFilter() === '' + surface">
-              {{ surfaceLabels[surface] }}
-            </option>
-          }
-        </select>
-      </div>
-      <fieldset class="d-flex align-items-center gap-3 mb-0 border-0 p-0">
-        <legend class="visually-hidden">Events</legend>
-        @for (option of eventOptions; track option.key) {
-          <div class="form-check mb-0">
-            <input
-              class="form-check-input"
-              type="checkbox"
-              [id]="'event-' + option.key"
-              [checked]="selectedEvents().has(option.key)"
-              (change)="toggleEvent(option.key, $any($event.target).checked)"
-            />
-            <label class="form-check-label" [for]="'event-' + option.key">{{ option.label }}</label>
-          </div>
-        }
-      </fieldset>
-    </div>
-  }
-  <section class="card shadow-sm">
-    <div class="card-body p-0">
-      <table class="table table-striped table-hover mb-0">
-        <caption class="visually-hidden">
-          Tournaments and their available events
-        </caption>
-        <thead class="table-light">
-          <tr>
-            <th
-              scope="col"
-              [attr.aria-sort]="sort().column === 'tournament' ? sort().direction : null"
-            >
-              <button
-                class="btn btn-link p-0 text-body text-decoration-none fw-bold"
-                type="button"
-                aria-label="Sort by Tournament"
-                (click)="sortBy('tournament')"
-              >
-                Tournament
-                @if (sort().column === 'tournament') {
-                  <span aria-hidden="true">{{ sort().direction === 'ascending' ? '↑' : '↓' }}</span>
-                }
-              </button>
-            </th>
-            @if (showInactive()) {
-              <th scope="col">Active</th>
-            }
-            <th
-              scope="col"
-              [attr.aria-sort]="sort().column === 'location' ? sort().direction : null"
-            >
-              <button
-                class="btn btn-link p-0 text-body text-decoration-none fw-bold"
-                type="button"
-                aria-label="Sort by Location"
-                (click)="sortBy('location')"
-              >
-                Location
-                @if (sort().column === 'location') {
-                  <span aria-hidden="true">{{ sort().direction === 'ascending' ? '↑' : '↓' }}</span>
-                }
-              </button>
-            </th>
-            <th scope="col" [attr.aria-sort]="sort().column === 'level' ? sort().direction : null">
-              <button
-                class="btn btn-link p-0 text-body text-decoration-none fw-bold"
-                type="button"
-                aria-label="Sort by Level"
-                (click)="sortBy('level')"
-              >
-                Level
-                @if (sort().column === 'level') {
-                  <span aria-hidden="true">{{ sort().direction === 'ascending' ? '↑' : '↓' }}</span>
-                }
-              </button>
-            </th>
-            <th
-              scope="col"
-              [attr.aria-sort]="sort().column === 'surface' ? sort().direction : null"
-            >
-              <button
-                class="btn btn-link p-0 text-body text-decoration-none fw-bold"
-                type="button"
-                aria-label="Sort by Surface"
-                (click)="sortBy('surface')"
-              >
-                Surface
-                @if (sort().column === 'surface') {
-                  <span aria-hidden="true">{{ sort().direction === 'ascending' ? '↑' : '↓' }}</span>
-                }
-              </button>
-            </th>
-            <th scope="col">Men's Singles</th>
-            <th scope="col">Women's Singles</th>
-            <th scope="col">Men's Doubles</th>
-            <th scope="col">Women's Doubles</th>
-            <th scope="col">Mixed Doubles</th>
-          </tr>
-        </thead>
-        <tbody>
-          @if (isLoading()) {
-            <tr>
-              <td [attr.colspan]="showInactive() ? 10 : 9" class="text-center text-muted py-4">Loading tournaments...</td>
-            </tr>
-          } @else {
-            @for (tournament of tournaments(); track tournament.tournamentId) {
-              <tr [class.inactive-tournament]="!tournament.isActive">
-                <th scope="row" class="fw-normal">
-                  <a
-                    class="tournament-title"
-                    [routerLink]="['/tour/edit-tournament', tournament.tournamentId]"
-                  >
-                    {{ tournament.title }}
-                  </a>
-                </th>
-                @if (showInactive()) {
-                  <td>
-                    <div class="form-check form-switch mb-0">
-                      <input
-                        class="form-check-input active-toggle"
-                        type="checkbox"
-                        role="switch"
-                        [checked]="tournament.isActive"
-                        [attr.aria-label]="'Active: ' + tournament.title"
-                        (change)="setActive(tournament, $any($event.target))"
-                      />
-                    </div>
-                  </td>
-                }
-                <td>{{ tournament.location }}</td>
-                <td>{{ tournamentLevelLabels[tournament.level] }}</td>
-                <td>{{ surfaceLabels[tournament.surface] }}</td>
-                <td>{{ tournament.mensSingles ? 'Yes' : 'No' }}</td>
-                <td>{{ tournament.womensSingles ? 'Yes' : 'No' }}</td>
-                <td>{{ tournament.mensDoubles ? 'Yes' : 'No' }}</td>
-                <td>{{ tournament.womensDoubles ? 'Yes' : 'No' }}</td>
-                <td>{{ tournament.mixedDoubles ? 'Yes' : 'No' }}</td>
-              </tr>
-            } @empty {
-              <tr>
-                <td [attr.colspan]="showInactive() ? 10 : 9" class="text-center text-muted py-4">
-                  No tournaments are available.
-                </td>
-              </tr>
-            }
-          }
-        </tbody>
-      </table>
-    </div>
-  </section>
+  <ac-tournament-list-controls
+    [searchTerm]="searchTerm()"
+    [showInactive]="showInactive()"
+    [filterEnabled]="filterEnabled()"
+    [levelFilter]="levelFilter()"
+    [surfaceFilter]="surfaceFilter()"
+    [selectedEvents]="selectedEvents()"
+    [levelOptions]="levelOptions"
+    [surfaceOptions]="surfaceOptions"
+    (searchTermChange)="searchTerm.set($event)"
+    (searchRequested)="search()"
+    (filterToggle)="toggleFilter()"
+    (showInactiveChange)="showInactive.set($event)"
+    (levelFilterChange)="levelFilter.set($event)"
+    (surfaceFilterChange)="surfaceFilter.set($event)"
+    (eventToggle)="toggleEvent($event.key, $event.selected)"
+  />
+  <ac-tournament-table
+    [tournaments]="tournaments()"
+    [isLoading]="isLoading()"
+    [showInactive]="showInactive()"
+    [sort]="sort()"
+    (sortRequested)="sortBy($event)"
+    (activeChange)="setActive($event.tournament, $event.input)"
+  />
 </div>
