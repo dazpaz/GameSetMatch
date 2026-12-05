@@ -88,8 +88,15 @@ describe('TournamentListComponent', () => {
       (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
         `input[aria-label="Active: ${title}"]`,
       )!;
+    const showInactiveTournaments = () => {
+      (fixture.nativeElement as HTMLElement)
+        .querySelector<HTMLInputElement>('#showInactive')!
+        .click();
+      fixture.detectChanges();
+    };
 
-    it('should send only the isActive flag and hide the tournament once deactivated', () => {
+    it('should update active status and hide inactive tournaments when requested', () => {
+      showInactiveTournaments();
       expect(toggleFor('Active Open').checked).toBe(true);
 
       toggleFor('Active Open').click();
@@ -99,10 +106,16 @@ describe('TournamentListComponent', () => {
       request.flush(null, { status: 204, statusText: 'No Content' });
       fixture.detectChanges();
 
+      expect(toggleFor('Active Open').checked).toBe(false);
+      (fixture.nativeElement as HTMLElement)
+        .querySelector<HTMLInputElement>('#showInactive')!
+        .click();
+      fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('.tournament-title')).toBeNull();
     });
 
     it('should show an error and keep the tournament active when the update fails', () => {
+      showInactiveTournaments();
       toggleFor('Active Open').click();
       http
         .expectOne('https://localhost:7288/tournaments/1/active')
@@ -237,20 +250,28 @@ describe('TournamentListComponent', () => {
       expect(titles()).toEqual(['Active Open']);
     });
 
-    it('should show an accessible disabled icon only for inactive tournaments', () => {
+    it('should show active-status switches for both active and inactive tournaments', () => {
       toggle().click();
       fixture.detectChanges();
 
-      const rows = (fixture.nativeElement as HTMLElement).querySelectorAll('tbody th[scope="row"]');
-      const activeRow = rows[0];
-      const inactiveRow = rows[1];
+      const element = fixture.nativeElement as HTMLElement;
+      const rows = element.querySelectorAll('tbody th[scope="row"]');
+      const activeRow = rows[0].closest('tr')!;
+      const inactiveRow = rows[1].closest('tr')!;
+      const activeToggle = element.querySelector<HTMLInputElement>(
+        'input[aria-label="Active: Active Open"]',
+      )!;
+      const inactiveToggle = element.querySelector<HTMLInputElement>(
+        'input[aria-label="Active: Inactive Open"]',
+      )!;
 
-      expect((fixture.nativeElement as HTMLElement).querySelectorAll('thead th')).toHaveLength(10);
-      expect(inactiveRow.closest('tr')?.classList).toContain('inactive-tournament');
-      expect(activeRow.querySelector('.fa-ban')).toBeNull();
-      expect(inactiveRow.querySelector('.fa-solid.fa-ban')).not.toBeNull();
-      expect(inactiveRow.querySelector('.fa-ban')?.getAttribute('aria-hidden')).toBe('true');
-      expect(inactiveRow.querySelector('.visually-hidden')?.textContent?.trim()).toBe('Inactive');
+      expect(element.querySelectorAll('thead th')).toHaveLength(10);
+      expect(activeRow.classList).not.toContain('inactive-tournament');
+      expect(inactiveRow.classList).toContain('inactive-tournament');
+      expect(activeToggle.getAttribute('role')).toBe('switch');
+      expect(activeToggle.checked).toBe(true);
+      expect(inactiveToggle.getAttribute('role')).toBe('switch');
+      expect(inactiveToggle.checked).toBe(false);
     });
   });
 

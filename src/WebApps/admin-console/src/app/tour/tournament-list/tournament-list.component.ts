@@ -1,23 +1,16 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
 import { catchError, finalize, of } from 'rxjs';
-import { ITournament, Surface, TournamentLevel, surfaceLabels, tournamentLevelLabels } from './tournament';
+import { ITournament, Surface, TournamentLevel, surfaceLabels } from './tournament';
 import { TournamentService } from './tournament-service';
-
-type SortColumn = 'tournament' | 'location' | 'level' | 'surface';
-type EventKey = 'mensSingles' | 'womensSingles' | 'mensDoubles' | 'womensDoubles' | 'mixedDoubles';
-type SortDirection = 'ascending' | 'descending';
-
-interface SortState {
-  readonly column: SortColumn;
-  readonly direction: SortDirection;
-}
+import { TournamentListControlsComponent } from './tournament-list-controls.component';
+import { TournamentTableComponent } from './tournament-table.component';
+import { EventKey, SortColumn, SortState } from './tournament-list.types';
 
 const DEFAULT_SORT: SortState = { column: 'tournament', direction: 'ascending' };
 
 @Component({
-  imports: [RouterLink],
+  imports: [TournamentListControlsComponent, TournamentTableComponent],
   selector: 'ac-tournament-list',
   templateUrl: './tournament-list.component.html',
 })
@@ -40,14 +33,6 @@ export class TournamentListComponent {
     (value): value is Surface => typeof value === 'number',
   );
 
-  readonly eventOptions: readonly { key: EventKey; label: string }[] = [
-    { key: 'mensSingles', label: "Men's Singles" },
-    { key: 'womensSingles', label: "Women's Singles" },
-    { key: 'mensDoubles', label: "Men's Doubles" },
-    { key: 'womensDoubles', label: "Women's Doubles" },
-    { key: 'mixedDoubles', label: 'Mixed Doubles' },
-  ];
-  
   readonly selectedEvents = signal<ReadonlySet<EventKey>>(new Set());
 
   private readonly appliedSearchTerm = signal('');
@@ -78,15 +63,13 @@ export class TournamentListComponent {
   private readonly activeOverrides = signal<ReadonlyMap<string, boolean>>(new Map());
 
   private readonly loadedTournaments = toSignal(
-    this.tournamentService
-      .getTournaments()
-      .pipe(
-        catchError(() => {
-          this.errorMessage.set('Unable to retrieve tournaments');
-          return of([] as readonly ITournament[]);
-        }),
-        finalize(() => this.isLoading.set(false)),
-      ),
+    this.tournamentService.getTournaments().pipe(
+      catchError(() => {
+        this.errorMessage.set('Unable to retrieve tournaments');
+        return of([] as readonly ITournament[]);
+      }),
+      finalize(() => this.isLoading.set(false)),
+    ),
     { initialValue: [] as readonly ITournament[] },
   );
 
@@ -164,10 +147,7 @@ export class TournamentListComponent {
       case 'level':
         return tournament.level;
       case 'surface':
-        return this.surfaceLabels[tournament.surface];
+        return surfaceLabels[tournament.surface];
     }
   }
-
-  readonly tournamentLevelLabels = tournamentLevelLabels;
-  readonly surfaceLabels = surfaceLabels;
 }
