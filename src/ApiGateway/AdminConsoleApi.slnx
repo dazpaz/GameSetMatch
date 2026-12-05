@@ -7,6 +7,7 @@
   </Folder>
   <Folder Name="/TourManagement/">
     <Project Path="AdminConsole/TourManagement/TourManagement.Application/TourManagement.Application.csproj" Id="b1935404-c356-4031-be07-e196840a0461" />
+    <Project Path="AdminConsole/TourManagement/TourManagement.Common.UnitTests/TourManagement.Common.UnitTests.csproj" Id="2077207a-7aba-49d9-9aea-3c7833c18024" />
     <Project Path="AdminConsole/TourManagement/TourManagement.Common/TourManagement.Common.csproj" />
     <Project Path="AdminConsole/TourManagement/TourManagement.Contract/TourManagement.Contract.csproj" Id="bbf4ba6b-07d4-44e4-b205-95e0f9057b20" />
     <Project Path="AdminConsole/TourManagement/TourManagement.Data/TourManagement.Data.csproj" Id="7be4bcd6-f86f-427e-8beb-912bb892b694" />
