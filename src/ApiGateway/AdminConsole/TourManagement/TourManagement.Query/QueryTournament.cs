@@ -1,4 +1,4 @@
-﻿using Dapper;
+using Dapper;
 using System.Data.Common;
 using TourManagement.Common;
 using TourManagement.Application.Queries;
@@ -12,12 +12,12 @@ namespace TourManagement.Query
 			"SELECT Id AS TournamentId, Title, Location, Level, Surface, MensSingles, WomensSingles, " +
 			"MensDoubles, WomensDoubles, MixedDoubles, IsActive FROM Tournaments";
 
-		public Result<TournamentDto[]> GetAllTournaments()
+		public async Task<Result<TournamentDto[]>> GetAllTournamentsAsync()
 		{
 			try
 			{
 				using var connection = connectionFactory.Create();
-				var tournaments = connection.Query<TournamentDto>(SelectColumns).ToArray();
+				var tournaments = (await connection.QueryAsync<TournamentDto>(SelectColumns)).ToArray();
 
 				return Result<TournamentDto[]>.Success(tournaments);
 			}
@@ -27,12 +27,12 @@ namespace TourManagement.Query
 			}
 		}
 
-		public Result<TournamentDto?> GetTournamentById(Guid tournamentId)
+		public async Task<Result<TournamentDto?>> GetTournamentByIdAsync(Guid tournamentId)
 		{
 			try
 			{
 				using var connection = connectionFactory.Create();
-				var tournament = connection.QuerySingleOrDefault<TournamentDto>(
+				var tournament = await connection.QuerySingleOrDefaultAsync<TournamentDto>(
 					SelectColumns + " WHERE Id = @tournamentId", new { tournamentId });
 
 				return Result<TournamentDto?>.Success(tournament);

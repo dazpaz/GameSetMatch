@@ -16,9 +16,9 @@ namespace AdminConsole.WebApi.Controllers
 		private readonly IQueryTournament _queryTournament = queryTournament;
 
 		[HttpGet(Name = "GetTournaments")]
-		public ActionResult<IEnumerable<TournamentDto>> GetTournaments()
+		public async Task<ActionResult<IEnumerable<TournamentDto>>> GetTournaments()
 		{
-			var result = _queryTournament.GetAllTournaments();
+			var result = await _queryTournament.GetAllTournamentsAsync();
 
 			if (result.IsFailure) return StatusCode(StatusCodes.Status500InternalServerError, result.Error);
 
@@ -26,9 +26,9 @@ namespace AdminConsole.WebApi.Controllers
 		}
 
 		[HttpGet("{id}", Name = "GetTournament")]
-		public ActionResult<TournamentDto> GetTournament(Guid id)
+		public async Task<ActionResult<TournamentDto>> GetTournament(Guid id)
 		{
-			var result = _queryTournament.GetTournamentById(id);
+			var result = await _queryTournament.GetTournamentByIdAsync(id);
 
 			if (result.IsFailure) return StatusCode(StatusCodes.Status500InternalServerError, result.Error);
 			if (result.Value == null) return NotFound();
@@ -37,12 +37,12 @@ namespace AdminConsole.WebApi.Controllers
 		}
 
 		[HttpPost(Name = "AddTournament")]
-		public IActionResult AddTournament(AddTournamentDto addTournamentDto)
+		public async Task<IActionResult> AddTournament(AddTournamentDto addTournamentDto)
 		{
 			var command = AddTournamentCommand.CreateFromDto(addTournamentDto);
 			if (command.IsFailure) return BadRequest(command.ErrorMessage);
 
-			var result = _tournamentCommandHandler.HandleAddTournamentCommand(command.Value);
+			var result = await _tournamentCommandHandler.HandleAddTournamentCommandAsync(command.Value);
 
 			if (result.IsFailure) return StatusCode(StatusCodes.Status500InternalServerError, result.Error);
 
@@ -50,12 +50,12 @@ namespace AdminConsole.WebApi.Controllers
 		}
 
 		[HttpPut("{id}", Name = "UpdateTournament")]
-		public IActionResult UpdateTournament(Guid id, UpdateTournamentDto updateTournamentDto)
+		public async Task<IActionResult> UpdateTournament(Guid id, UpdateTournamentDto updateTournamentDto)
 		{
 			var command = UpdateTournamentCommand.CreateFromDto(id, updateTournamentDto);
 			if (command.IsFailure) return BadRequest(command.ErrorMessage);
 
-			var result = _tournamentCommandHandler.HandleUpdateTournamentCommand(command.Value);
+			var result = await _tournamentCommandHandler.HandleUpdateTournamentCommandAsync(command.Value);
 
 			if (result.IsFailure)
 				return result.Error == ErrorCode.NotFound
@@ -66,12 +66,12 @@ namespace AdminConsole.WebApi.Controllers
 		}
 
 		[HttpPatch("{id}/active", Name = "SetTournamentActive")]
-		public IActionResult SetTournamentActive(Guid id, SetTournamentActiveDto setTournamentActiveDto)
+		public async Task<IActionResult> SetTournamentActive(Guid id, SetTournamentActiveDto setTournamentActiveDto)
 		{
 			var command = SetTournamentActiveCommand.CreateFromDto(id, setTournamentActiveDto);
 			if (command.IsFailure) return BadRequest(command.ErrorMessage);
 
-			var result = _tournamentCommandHandler.HandleSetTournamentActiveCommand(command.Value);
+			var result = await _tournamentCommandHandler.HandleSetTournamentActiveCommandAsync(command.Value);
 
 			if (result.IsFailure)
 				return result.Error == ErrorCode.NotFound
