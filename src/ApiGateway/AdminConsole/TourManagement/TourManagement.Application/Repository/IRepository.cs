@@ -9,13 +9,13 @@ namespace TourManagement.Application.Repository
 		/// </summary>
 		/// <param name="id">The identifier of the aggregate root to retrieve.</param>
 		/// <returns>The aggregate root with the specified identifier, or <c>null</c> if not found.</returns>
-		TAggregate? GetById(TKey id);
+		Task<TAggregate?> GetByIdAsync(TKey id);
 
 		
 		/// <summary>
 		/// Adds the specified aggregate root to the repository.
 		/// </summary>
 		/// <param name="aggregate">The aggregate root to add.</param>
-		void Add(TAggregate aggregate);
+		Task AddAsync(TAggregate aggregate);
 	}
 }

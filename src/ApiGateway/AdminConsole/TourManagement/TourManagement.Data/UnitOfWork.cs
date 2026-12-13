@@ -29,11 +29,11 @@ namespace TourManagement.Data
 		/// result instead of throwing.</remarks>
 		/// <returns>A successful <c>Result&lt;int&gt;</c> containing the number of state entries written to the database, or a failed
 		/// result containing an error message when a concurrency or update error occurs.</returns>
-		public Result<int> SaveChanges()
+		public async Task<Result<int>> SaveChangesAsync()
 		{
 			try
 			{
-				var changes = _context.SaveChanges();
+				var changes = await _context.SaveChangesAsync();
 				return Result<int>.Success(changes);
 			}
 			catch (DbUpdateConcurrencyException)

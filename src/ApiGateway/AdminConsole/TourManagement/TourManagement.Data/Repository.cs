@@ -15,9 +15,9 @@ namespace TourManagement.Data
 		/// <remarks>The entity is added to the context for insertion and is persisted when changes are
 		/// saved.</remarks>
 		/// <param name="entity">The aggregate entity to add.</param>
-		public virtual void Add(TAggregate entity)
+		public virtual async Task AddAsync(TAggregate entity)
 		{
-			_dbSet.Add(entity);
+			await _dbSet.AddAsync(entity);
 		}
 
 		/// <summary>
@@ -25,9 +25,9 @@ namespace TourManagement.Data
 		/// </summary>
 		/// <param name="id">The identifier of the aggregate root to retrieve.</param>
 		/// <returns>The aggregate root with the specified identifier, or <c>null</c> if not found.</returns>
-		public virtual TAggregate? GetById(TKey id)
+		public virtual async Task<TAggregate?> GetByIdAsync(TKey id)
 		{
-			var aggregate = _dbSet.Find(id);
+			var aggregate = await _dbSet.FindAsync(id);
 			return aggregate;
 		}
 	}

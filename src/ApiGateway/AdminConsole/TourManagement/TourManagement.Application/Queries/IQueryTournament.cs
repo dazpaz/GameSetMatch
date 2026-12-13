@@ -5,8 +5,8 @@ namespace TourManagement.Application.Queries
 {
 	public interface IQueryTournament
 	{
-		public Result<TournamentDto[]> GetAllTournaments();
+		public Task<Result<TournamentDto[]>> GetAllTournamentsAsync();
 
-		public Result<TournamentDto?> GetTournamentById(Guid tournamentId);
+		public Task<Result<TournamentDto?>> GetTournamentByIdAsync(Guid tournamentId);
 	}
 }

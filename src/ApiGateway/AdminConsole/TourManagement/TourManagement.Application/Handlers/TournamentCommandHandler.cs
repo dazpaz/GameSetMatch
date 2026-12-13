@@ -7,16 +7,16 @@ namespace TourManagement.Application.Handlers
 {
 	public interface ITournamentCommandHandler
 	{
-		Result<Guid> HandleAddTournamentCommand(AddTournamentCommand command);
-		Result HandleUpdateTournamentCommand(UpdateTournamentCommand command);
-		Result HandleSetTournamentActiveCommand(SetTournamentActiveCommand command);
+		Task<Result<Guid>> HandleAddTournamentCommandAsync(AddTournamentCommand command);
+		Task<Result> HandleUpdateTournamentCommandAsync(UpdateTournamentCommand command);
+		Task<Result> HandleSetTournamentActiveCommandAsync(SetTournamentActiveCommand command);
 	}
 
 	public class TournamentCommandHandler(IUnitOfWork uow) : ITournamentCommandHandler
 	{
 		private readonly IUnitOfWork _uow = uow;
 
-		public Result<Guid> HandleAddTournamentCommand(AddTournamentCommand command)
+		public async Task<Result<Guid>> HandleAddTournamentCommandAsync(AddTournamentCommand command)
 		{
 			var id = Guid.NewGuid();
 
@@ -24,17 +24,17 @@ namespace TourManagement.Application.Handlers
 				command.MensSingles, command.WomensSingles, command.MensDoubles, command.WomensDoubles,
 				command.MixedDoubles);
 
-			_uow.TournamentRepository.Add(tournament);
-			
-			var saveResult =_uow.SaveChanges();
+			await _uow.TournamentRepository.AddAsync(tournament);
+
+			var saveResult = await _uow.SaveChangesAsync();
 			if (saveResult.IsFailure) return Result<Guid>.Failure(ErrorCode.FailedToSaveChanges);
 
 			return Result<Guid>.Success(id);
 		}
 
-		public Result HandleUpdateTournamentCommand(UpdateTournamentCommand command)
+		public async Task<Result> HandleUpdateTournamentCommandAsync(UpdateTournamentCommand command)
 		{
-			var tournament = _uow.TournamentRepository.GetById(command.Id);
+			var tournament = await _uow.TournamentRepository.GetByIdAsync(command.Id);
 			if (tournament == null)
 				return Result.Failure(ErrorCode.NotFound, $"Tournament with Id {command.Id} not found.");
 
@@ -42,15 +42,15 @@ namespace TourManagement.Application.Handlers
 				command.MensSingles, command.WomensSingles, command.MensDoubles, command.WomensDoubles,
 				command.MixedDoubles);
 
-			var saveResult = _uow.SaveChanges();
+			var saveResult = await _uow.SaveChangesAsync();
 			if (saveResult.IsFailure) return Result.Failure(ErrorCode.FailedToSaveChanges);
-			
+
 			return Result.Success();
 		}
 
-		public Result HandleSetTournamentActiveCommand(SetTournamentActiveCommand command)
+		public async Task<Result> HandleSetTournamentActiveCommandAsync(SetTournamentActiveCommand command)
 		{
-			var tournament = _uow.TournamentRepository.GetById(command.Id);
+			var tournament = await _uow.TournamentRepository.GetByIdAsync(command.Id);
 			if (tournament == null)
 				return Result.Failure(ErrorCode.NotFound, $"Tournament with Id {command.Id} not found.");
 
@@ -59,7 +59,7 @@ namespace TourManagement.Application.Handlers
 			else
 				tournament.SetDeactive();
 
-			var saveResult = _uow.SaveChanges();
+			var saveResult = await _uow.SaveChangesAsync();
 			if (saveResult.IsFailure) return Result.Failure(ErrorCode.FailedToSaveChanges);
 
 			return Result.Success();

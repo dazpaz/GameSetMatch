@@ -14,6 +14,6 @@ namespace TourManagement.Application.Repository
 		/// Persists all pending changes to the underlying data store.
 		/// </summary>
 		/// <returns>A <c>Result&lt;int&gt;</c> containing the number of entries written.</returns>
-		Result<int> SaveChanges();
+		Task<Result<int>> SaveChangesAsync();
 	}
 }
