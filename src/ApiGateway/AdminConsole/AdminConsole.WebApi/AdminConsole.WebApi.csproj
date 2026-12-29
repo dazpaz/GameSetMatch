@@ -15,6 +15,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\PlayerManagement\PlayerManagement.Application\PlayerManagement.Application.csproj" />
+    <ProjectReference Include="..\PlayerManagement\PlayerManagement.Contract\PlayerManagement.Contract.csproj" />
+    <ProjectReference Include="..\PlayerManagement\PlayerManagement.Query\PlayerManagement.Query.csproj" />
     <ProjectReference Include="..\TourManagement\TourManagement.Application\TourManagement.Application.csproj" />
     <ProjectReference Include="..\TourManagement\TourManagement.Contract\TourManagement.Contract.csproj" />
     <ProjectReference Include="..\TourManagement\TourManagement.Data\TourManagement.Data.csproj" />
