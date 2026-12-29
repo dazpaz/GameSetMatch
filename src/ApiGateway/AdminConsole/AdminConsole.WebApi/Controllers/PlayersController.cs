@@ -19,5 +19,16 @@ namespace AdminConsole.WebApi.Controllers
 
 			return Ok(result.Value);
 		}
+
+		[HttpGet("{id}", Name = "GetPlayer")]
+		public async Task<ActionResult<PlayerDto>> GetPlayer(Guid id)
+		{
+			var result = await _queryPlayer.GetPlayerByIdAsync(id);
+
+			if (result.IsFailure) return StatusCode(StatusCodes.Status500InternalServerError, result.Error);
+			if (result.Value == null) return NotFound();
+
+			return Ok(result.Value);
+		}
 	}
 }
