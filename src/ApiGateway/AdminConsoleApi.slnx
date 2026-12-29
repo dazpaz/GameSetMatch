@@ -5,6 +5,12 @@
     <Project Path="Common/Common.FunctionalExtensions.UnitTests/Common.FunctionalExtensions.UnitTests.csproj" />
     <Project Path="Common/Common.FunctionalExtensions/Common.FunctionalExtensions.csproj" />
   </Folder>
+  <Folder Name="/PlayerManagement/">
+    <Project Path="AdminConsole/PlayerManagement/PlayerManagement.Application/PlayerManagement.Application.csproj" Id="322dc351-0c20-4f1e-a389-9abae6270f11" />
+    <Project Path="AdminConsole/PlayerManagement/PlayerManagement.Common/PlayerManagement.Common.csproj" />
+    <Project Path="AdminConsole/PlayerManagement/PlayerManagement.Contract/PlayerManagement.Contract.csproj" Id="d52c9a84-fae4-4a6f-b488-b2adcc1233be" />
+    <Project Path="AdminConsole/PlayerManagement/PlayerManagement.Query/PlayerManagement.Query.csproj" Id="e2673773-d05e-48ac-a5d3-be19c0d3bda1" />
+  </Folder>
   <Folder Name="/TourManagement/">
     <Project Path="AdminConsole/TourManagement/TourManagement.Application/TourManagement.Application.csproj" Id="b1935404-c356-4031-be07-e196840a0461" />
     <Project Path="AdminConsole/TourManagement/TourManagement.Common.UnitTests/TourManagement.Common.UnitTests.csproj" Id="2077207a-7aba-49d9-9aea-3c7833c18024" />
