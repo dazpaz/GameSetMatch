@@ -12,6 +12,12 @@ namespace PlayerManagement.Query
 			return Task.FromResult(Result<PlayerDto[]>.Success(GetHardCodedPlayers()));
 		}
 
+		public Task<Result<PlayerDto?>> GetPlayerByIdAsync(Guid playerId)
+		{
+			var player = GetHardCodedPlayers().FirstOrDefault(player => player.PlayerId == playerId);
+			return Task.FromResult(Result<PlayerDto?>.Success(player));
+		}
+
 		public static PlayerDto[] GetHardCodedPlayers()
 		{
 			return
