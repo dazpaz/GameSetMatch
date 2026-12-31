@@ -29,7 +29,7 @@ export const surfaceLabels: Readonly<Record<Surface, string>> = {
 };
 
 export interface ITournament {
-    tournamentId: string;
+    tournamentId: string,
     title: string,
     location: string,
     level: TournamentLevel,
