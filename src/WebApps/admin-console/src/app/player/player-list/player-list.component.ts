@@ -8,5 +8,7 @@ import { PlayerService } from '../playerService';
 })
 export class PlayerListComponent {
   private readonly playerService = inject(PlayerService);
-  readonly players = this.playerService.getPlayers();
+
+  readonly malePlayers = this.playerService.getMalePlayers();
+  readonly femalePlayers = this.playerService.getFemalePlayers();
 }
