@@ -4,6 +4,7 @@ import { CreateTournamentComponent } from './tour/create-tournament/create-tourn
 import { VenueListComponent } from './venue/venue-list/venue-list.component';
 import { SeasonHomeComponent } from './season/season-home/season-home.component';
 import { NotFoundComponent } from './not-found/not-found.component';
+import { PlayerListComponent } from './player/player-list/player-list.component';
 
 export const routes: Routes = [
   {
@@ -30,6 +31,10 @@ export const routes: Routes = [
   {
     path: 'seasons',
     component: SeasonHomeComponent
+  },
+  {
+    path: 'players',
+    component: PlayerListComponent
   },
   // Tournaments
   // Players
