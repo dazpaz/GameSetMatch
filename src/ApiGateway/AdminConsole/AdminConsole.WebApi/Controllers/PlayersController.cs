@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using PlayerManagement.Application.Queries;
+using PlayerManagement.Common;
 using PlayerManagement.Contract;
 
 namespace AdminConsole.WebApi.Controllers
@@ -14,6 +15,16 @@ namespace AdminConsole.WebApi.Controllers
 		public async Task<ActionResult<IEnumerable<PlayerDto>>> GetPlayers()
 		{
 			var result = await _queryPlayer.GetAllPlayersAsync();
+
+			if (result.IsFailure) return StatusCode(StatusCodes.Status500InternalServerError, result.Error);
+
+			return Ok(result.Value);
+		}
+
+		[HttpGet("gender/{gender}", Name = "GetPlayersByGender")]
+		public async Task<ActionResult<IEnumerable<PlayerDto>>> GetPlayersByGender	(Gender gender)
+		{
+			var result = await _queryPlayer.GetPlayersByGenderAsync(gender);
 
 			if (result.IsFailure) return StatusCode(StatusCodes.Status500InternalServerError, result.Error);
 
