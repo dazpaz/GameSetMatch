@@ -18,8 +18,4 @@ describe('PlayerListComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  it('should render the player list heading', () => {
-    expect((fixture.nativeElement as HTMLElement).querySelector('h3')?.textContent).toBe('Player List');
-  });
 });

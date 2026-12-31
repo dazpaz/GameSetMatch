@@ -13,11 +13,11 @@ export class PlayerService {
   }
 
   getMalePlayers(): Observable<readonly Player[]> {
-    return this.http.get<readonly Player[]>(this.tournamentsUrl + '/gender/' + Gender.Male);
+    return this.http.get<readonly Player[]>(this.tournamentsUrl + '/gender/0');
   }
   
   getFemalePlayers(): Observable<readonly Player[]> {
-    return this.http.get<readonly Player[]>(this.tournamentsUrl + '/gender/' + Gender.Female);
+    return this.http.get<readonly Player[]>(this.tournamentsUrl + '/gender/1');
   }
   
   private readonly players: readonly Player[] = [
