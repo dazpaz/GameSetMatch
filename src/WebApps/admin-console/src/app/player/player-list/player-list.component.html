@@ -1,4 +1,10 @@
 
+@if (errorMessage(); as message) {
+  <div class="alert alert-danger" role="alert">{{ message }}</div>
+}
+@if (isLoading()) {
+  <p role="status">Loading player rankings...</p>
+}
 <h3>Male Rankings</h3>
 <table class="table table-striped table-hover mb-0">
   <thead class="table-light">
@@ -12,7 +18,7 @@
     </tr>
   </thead>
   <tbody>
-    @for (player of malePlayers; track player.playerId) {
+    @for (player of malePlayers(); track player.playerId) {
     <tr>
       <td>{{ player.firstName }}</td>
       <td>{{ player.lastName }}</td>
@@ -38,7 +44,7 @@
     </tr>
   </thead>
   <tbody>
-    @for (player of femalePlayers; track player.playerId) {
+    @for (player of femalePlayers(); track player.playerId) {
     <tr>
       <td>{{ player.firstName }}</td>
       <td>{{ player.lastName }}</td>

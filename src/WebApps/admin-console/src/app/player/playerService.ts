@@ -1,19 +1,23 @@
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
 import { Gender, Player, Plays } from './player';
+import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class PlayerService {
+  private readonly http = inject(HttpClient);
+  private readonly tournamentsUrl = 'https://localhost:7288/players';
 
-  getPlayers(): readonly Player[] {
-    return this.players;
+  getPlayers(): Observable<readonly Player[]> {
+    return this.http.get<readonly Player[]>(this.tournamentsUrl);
   }
 
-  getMalePlayers(): readonly Player[] {
-    return this.players.filter(player => player.gender === Gender.Male);
+  getMalePlayers(): Observable<readonly Player[]> {
+    return this.http.get<readonly Player[]>(this.tournamentsUrl + '/gender/' + Gender.Male);
   }
   
-  getFemalePlayers(): readonly Player[] {
-    return this.players.filter(player => player.gender === Gender.Female);
+  getFemalePlayers(): Observable<readonly Player[]> {
+    return this.http.get<readonly Player[]>(this.tournamentsUrl + '/gender/' + Gender.Female);
   }
   
   private readonly players: readonly Player[] = [
