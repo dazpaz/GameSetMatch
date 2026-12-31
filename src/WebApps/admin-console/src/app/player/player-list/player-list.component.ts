@@ -1,8 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { PlayerService } from '../playerService';
 
 @Component({
   imports: [],
   selector: 'ac-player-list',
   templateUrl: './player-list.component.html',
 })
-export class PlayerListComponent {}
+export class PlayerListComponent {
+  private readonly playerService = inject(PlayerService);
+  readonly players = this.playerService.getPlayers();
+}

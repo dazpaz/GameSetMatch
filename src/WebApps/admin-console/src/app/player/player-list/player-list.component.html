@@ -1,3 +1,24 @@
-<div>
-    <h3>Player List</h3>
-</div>
+<table class="table table-striped table-hover mb-0">
+  <thead class="table-light">
+    <tr>
+      <th>First Name</th>
+      <th>Last Name</th>
+      <th>Plays</th>
+      <th>Gender</th>
+      <th>Singles Rank</th>
+      <th>Singles Rank Points</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (player of players; track player.playerId) {
+    <tr>
+      <td>{{ player.firstName }}</td>
+      <td>{{ player.lastName }}</td>
+      <td>{{ player.plays }}</td>
+      <td>{{ player.gender }}</td>
+      <td>{{ player.singlesRank }}</td>
+      <td>{{ player.singlesRankPoints }}</td>
+    </tr>
+    }
+  </tbody>
+</table>
