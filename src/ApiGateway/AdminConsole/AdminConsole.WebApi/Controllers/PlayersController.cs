@@ -5,7 +5,7 @@ using PlayerManagement.Contract;
 
 namespace AdminConsole.WebApi.Controllers
 {
-	[Route("api/[controller]")]
+	[Route("[controller]")]
 	[ApiController]
 	public class PlayersController(IQueryPlayer queryPlayer) : ControllerBase
 	{
